@@ -1,0 +1,57 @@
+﻿Folder: data\raw   records read: 938
+======================================================================
+KEY PATHS (path : records that contain it)
+  affected                                                    938
+  affected[].database_specific                                152
+  affected[].database_specific.last_known_affected_version_range152
+  affected[].package                                          938
+  affected[].package.ecosystem                                938
+  affected[].package.name                                     938
+  affected[].ranges                                           935
+  affected[].ranges[].events                                  935
+  affected[].ranges[].events[].fixed                          818
+  affected[].ranges[].events[].introduced                     935
+  affected[].ranges[].events[].last_affected                  141
+  affected[].ranges[].type                                    935
+  affected[].versions                                         57
+  aliases                                                     938
+  database_specific                                           938
+  database_specific.cwe_ids                                   938
+  database_specific.github_reviewed                           938
+  database_specific.github_reviewed_at                        938
+  database_specific.nvd_published_at                          938
+  database_specific.severity                                  938
+  details                                                     938
+  id                                                          938
+  modified                                                    938
+  published                                                   938
+  references                                                  938
+  references[].type                                           938
+  references[].url                                            938
+  schema_version                                              938
+  severity                                                    938
+  severity[].score                                            851
+  severity[].type                                             851
+  summary                                                     938
+  withdrawn                                                   51
+======================================================================
+Top-level fields missing or empty: none
+----------------------------------------------------------------------
+Advisories with the same severity type twice      : 0
+Advisories with the same reference URL twice      : 0
+Advisories with the same (type, URL) twice        : 0
+Advisories with a repeated alias                  : 0
+Advisories with a repeated CWE                    : 0
+Advisories listing the same package twice         : 278
+Affected entries with a repeated explicit version : 0
+Ranges with the same (kind, value) event twice    : 0
+Ranges with more than one 'introduced' event      : 0
+Longest reference URL (characters)                : 318
+----------------------------------------------------------------------
+Affected entries: 1733
+Ranges per affected entry: {0: 17, 1: 1716}
+Events per range: {1: 12, 2: 1704}
+Range types: {'ECOSYSTEM': 1716}
+Distinct packages: 659
+Packages used by more than one advisory: 184
+Most repeated packages: [(('Maven', 'com.liferay.portal:release.portal.bom'), 33), (('Maven', 'com.liferay.portal:release.dxp.bom'), 32), (('PyPI', 'PaddlePaddle'), 16)]

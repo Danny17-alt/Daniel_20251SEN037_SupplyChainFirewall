@@ -51,11 +51,28 @@ MAINTAINERS, PACKAGES, PACKAGE_VERSIONS, ADVISORIES, PACKAGE_ADVISORIES, BUILD_P
 ## Repository layout
 
 ```
-docs/research/    research log
-docs/proposal/    proposal
-docs/presentation/ slides
-data/             data files and data README
+docs/business_process/ business process model and explanation
+docs/design/           normalization, data dictionary, and ERD
+docs/research/         research log
+docs/proposal/         proposal
+docs/presentation/     slides
+data/                  data files, dataset card, and reports
 ```
+
+## Phase I — Business Process Modeling
+
+- **Process Name:** Dependency Request Evaluation and Security Gate
+- **Description:** A security gate workflow modeled for open-source package intake. When a developer adds an external library to a project deployment manifest, an Oracle PL/SQL trigger evaluates the package against blacklists, known vulnerability advisories (OSV/GitHub Advisory Database), typosquatting patterns, and maintainer trust metrics. It assigns a risk score (0–100) to either approve the request or immediately block it, recording an autonomous audit trail and raising security alerts for review.
+- **Modeling Tool:** diagrams.net (draw.io)
+- **Diagram Type:** UML Activity Diagram with Swimlanes
+- **Published Diagram Link:** `https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&highlight=0000ff&edit=_blank&layers=1&link-icons=1&tooltip-icons=1&nav=1&dark=auto#G1XCR7gtwiegES7D0YpWzX1oAf_1DurWEY`
+- **Diagram PDF:** `docs/business_process/business_process_diagram.pdf`
+- **Explanation Document:** [business_process_explanation.pdf](docs/business_process/business_process_explanation.pdf) 
+
+## Phase II — Data Sourcing and Database Design
+
+- **Database Design Documentation:** [docs/design/](docs/design/) (includes [normalization.md](docs/design/normalization.md), [data_dictionary.md](docs/design/data_dictionary.md), and [erd.png](docs/design/erd.png))
+- **Dataset Card:** [data/dataset_card.md](data/dataset_card.md) (with quality report at [data/quality_report.txt](data/quality_report.txt) and profile report at [data/profile_report.txt](data/profile_report.txt)) 
 
 ## References
 

@@ -32,7 +32,9 @@ Produced by `scripts/quality_check.py`. Full output: `data/quality_report.txt`. 
 | No severity label (`database_specific.severity`) | 0 |
 | No CWE id | 83 |
 | Affected entries without a version range | 17 |
+| Affected entries with more than one range | 0 |
 | Advisories affecting more than one package | 333 |
+| Advisories listing the same package twice | 278 |
 | Empty summary / no references / bad published date | 0 / 0 / 0 |
 
 Other facts:
