@@ -57,6 +57,8 @@ docs/research/         research log
 docs/proposal/         proposal
 docs/presentation/     slides
 data/                  data files, dataset card, and reports
+database/setup/        Phase III PDB, user, tablespace, archive log, and verification SQL scripts
+screenshots/           Phase III DBA panel and query output screenshots
 ```
 
 ## Phase I — Business Process Modeling
@@ -73,6 +75,13 @@ data/                  data files, dataset card, and reports
 
 - **Database Design Documentation:** [docs/design/](docs/design/) (includes [normalization.md](docs/design/normalization.md), [data_dictionary.md](docs/design/data_dictionary.md), and [erd.png](docs/design/erd.png))
 - **Dataset Card:** [data/dataset_card.md](data/dataset_card.md) (with quality report at [data/quality_report.txt](data/quality_report.txt) and profile report at [data/profile_report.txt](data/profile_report.txt)) 
+
+## Phase III — Database (PDB) Creation
+
+- **PDB Name:** `tue_20251sen037_daniel_pkg_db` | **Admin User:** `daniel_admin` | **Tablespaces:** `pkgshield_data`, `pkgshield_idx`, `pkgshield_temp`
+- **Setup Scripts:** [database/setup/](database/setup/) (`01_create_pdb.sql` through `06_em_express.sql`)
+- **Evidence Screenshots:** [screenshots/](screenshots/)
+- **EM Express Note:** Port `5537` was configured inside `tue_20251sen037_daniel_pkg_db`, but EM Express did not load in the browser. As the brief allows, SQL Developer's DBA panel was used instead to show the PDB, user, and tablespaces.
 
 ## References
 
