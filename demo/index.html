@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pkgShield</title><style>
+:root{--bg:#0b0d10;--card:#13171c;--line:#242a32;--fg:#e8eaed;--mut:#8b939e;--red:#ff5d5d;--green:#3ddc97;--amber:#ffbf47}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,Segoe UI,sans-serif}
+main{max-width:1100px;margin:auto;padding:40px 16px}
+h1{font-size:44px;line-height:1.1;margin:8px 0;letter-spacing:-1px}h2{font-size:13px;color:var(--mut);margin:0 0 12px;font-weight:600}
+.mono,td,.tag{font-family:ui-monospace,Consolas,monospace}.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:28px 0}.stats b{display:block;font-size:30px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:10px}
+input,select{width:100%;margin-top:4px;padding:10px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;font:inherit}
+label.row{display:flex;gap:8px;align-items:center}label.row input{width:auto;margin:0}
+button{padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;cursor:pointer;transition:transform .12s ease-out}
+button:active{transform:scale(.97)}button.go{width:100%;background:var(--fg);color:var(--bg);font-weight:700}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.chips button{font-size:12px;padding:6px 10px}
+#out{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:300px}
+#verdict{font-size:56px;font-weight:800;margin:0}
+.BLOCKED,.DENIED{color:var(--red)}.APPROVED,.ALLOWED{color:var(--green)}.REVIEW{color:var(--amber)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:7px 6px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+@media(max-width:800px){.two{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}h1{font-size:32px}}
+</style></head><body><main>
+<div class="mono mut">pkgShield / Oracle PL/SQL package firewall</div>
+<h1>Check a package before it enters your build.</h1>
+<div class="mut">Requests are scored inside Oracle against GitHub advisories from January to March 2024. Project and request data are synthetic.</div>
+<div class="stats" id="stats"></div>
+<div class="two">
+<form class="card" id="f"><h2>New request</h2><div class="chips" id="chips"></div>
+<label>Project<select id="project"></select></label>
+<label>Ecosystem<select id="ecosystem"><option>PyPI</option><option>npm</option><option>Maven</option><option>Go</option><option>NuGet</option><option>Packagist</option><option>RubyGems</option><option>crates.io</option><option>Pub</option><option>Hex</option><option>SwiftURL</option><option>GitHub Actions</option></select></label>
+<label>Package name<input id="name" required></label><label>Version<input id="version" required></label>
+<label class="row"><input type="checkbox" id="monday">Pretend today is Monday (rule test)</label>
+<button class="go">Check package</button></form>
+<div class="card" id="out" aria-live="polite"><p id="verdict" class="mut">Ready</p><p id="why" class="mut">Submit a request to see the verdict.</p></div>
+</div>
+<div class="two"><div class="card"><h2>Latest decisions</h2><table id="decisions"></table></div>
+<div class="card"><h2>Audit log (database time, UTC)</h2><table id="audit"></table></div></div>
+<div class="card"><h2>Alerts written by the scheduler job (every minute)</h2><table id="alerts"></table></div>
+</main><script>
+const $=id=>document.getElementById(id);
+const WHY={100:'This version is listed as vulnerable.',60:'The name looks like a typo of a known package.',50:'This package has advisories. A person should review the version.',0:'No known advisory in this data. That does not prove it is safe.'};
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function table(id,list,keys){$(id).replaceChildren(...list.map(r=>{const tr=el('tr','');keys.forEach(k=>tr.append(el('td',r[k],k==='verdict'||k==='result'?r[k]:'')));return tr}))}
+function chip(label,eco,name,version){const b=el('button',label);b.type='button';b.onclick=()=>{$('ecosystem').value=eco;$('name').value=name;$('version').value=version};$('chips').append(b)}
+function show(v,why){$('verdict').textContent=v;$('verdict').className=v;$('why').textContent=why}
+async function load(){
+ const d=await(await fetch('/api/state')).json();
+ if(d.error)return show('REVIEW',d.error);
+ $('stats').replaceChildren(...[['advisories','Advisories'],['packages','Packages'],['blocked','Blocked requests'],['alerts','Alerts']].map(([k,l])=>{const c=el('div','','card');c.append(el('b',d.counts[k]),el('span',l,'mut'));return c}));
+ if(!$('project').options.length){
+  d.projects.forEach(p=>$('project').add(new Option(p.project_code,p.project_id)));
+  d.example.forEach(x=>chip('Vulnerable',x.ecosystem,x.name,x.version));
+  chip('Typo','PyPI','djnago','1.0');chip('Unknown','npm','zzzz-no-such-pkg','1.0');
+ }
+ table('decisions',d.decisions,['name','version','verdict','score']);
+ table('audit',d.audit,['at','table_name','operation','result']);
+ table('alerts',d.alerts,['at','message']);
+}
+$('f').onsubmit=async e=>{e.preventDefault();
+ const body={monday:$('monday').checked};['project','ecosystem','name','version'].forEach(k=>body[k]=$(k).value);
+ const r=await(await fetch('/api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
+ r.error?show('DENIED',r.error):show(r.verdict,'Risk score '+r.score+'. '+(WHY[r.score]||''));load()};
+load();setInterval(load,15000);
+</script></body></html>
