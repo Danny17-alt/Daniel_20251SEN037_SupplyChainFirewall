@@ -1,5 +1,5 @@
 -- Project: pkgShield
--- Student: Ishimwe Semuhungu Daniel | 20251SEN037
+-- Student: Ishimwe Semuhungu Daniel | 20251SEN037 | Group: tue
 -- Phase: V - PL/SQL Development
 -- Script: 04_pkg_shield.sql
 
@@ -28,15 +28,19 @@ END pkg_shield;
 
 CREATE OR REPLACE PACKAGE BODY pkg_shield AS
 
+    -- Values that may change later are kept in one place.
+    c_block_score  CONSTANT PLS_INTEGER := 80;
+    c_review_score CONSTANT PLS_INTEGER := 40;
+
     FUNCTION fn_verdict (
         p_score IN NUMBER
     )
     RETURN VARCHAR2
     IS
     BEGIN
-        IF p_score >= 80 THEN
+        IF p_score >= c_block_score THEN
             RETURN 'BLOCKED';
-        ELSIF p_score >= 40 THEN
+        ELSIF p_score >= c_review_score THEN
             RETURN 'REVIEW';
         ELSE
             RETURN 'APPROVED';
@@ -186,14 +190,15 @@ CREATE OR REPLACE PACKAGE BODY pkg_shield AS
                 END;
             END LOOP;
         END LOOP;
-    
-    EXCEPTION
-        WHEN OTHERS THEN
-      IF c_pending%ISOPEN THEN CLOSE c_pending; END IF;
-      RAISE;
-        
+
         CLOSE c_pending;
 
+    EXCEPTION
+        WHEN OTHERS THEN
+            IF c_pending%ISOPEN THEN
+                CLOSE c_pending;
+            END IF;
+            RAISE;
     END evaluate_pending;
 
 END pkg_shield;

@@ -11,9 +11,9 @@
 -- not XEPDB1, or this door won't open.
 ALTER SESSION SET CONTAINER = tue_20251sen037_daniel_pkg_db;
 
--- Class rule: username is firstname_admin and password is our first name.
+-- Class rule: username is firstname_admin. Put your own password below.
 -- Super easy to guess—fine for school labs, terrible idea in real life!
-CREATE USER daniel_admin IDENTIFIED BY Daniel;
+CREATE USER daniel_admin IDENTIFIED BY <your_password>;
 
 -- Hand daniel_admin the DBA keys, but only inside this PDB.
 GRANT DBA TO daniel_admin;

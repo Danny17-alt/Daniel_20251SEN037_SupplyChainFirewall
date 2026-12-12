@@ -17,7 +17,7 @@ ALTER SESSION SET CONTAINER = CDB$ROOT;
 -- temporary placeholder until we make the real boss in 02_create_user.sql.
 -- FILE_NAME_CONVERT copies the starter template files into a brand-new folder.
 CREATE PLUGGABLE DATABASE tue_20251sen037_daniel_pkg_db
-  ADMIN USER pdb_adm IDENTIFIED BY ChangeMe123
+  ADMIN USER pdb_adm IDENTIFIED BY <your_password>
   FILE_NAME_CONVERT = (
     '/opt/oracle/oradata/XE/pdbseed/',
     '/opt/oracle/oradata/XE/tue_20251sen037_daniel_pkg_db/'

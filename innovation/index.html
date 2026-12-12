@@ -1,4 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- pkgShield demo page | Ishimwe Semuhungu Daniel | 20251SEN037 | Group tue -->
 <title>pkgShield</title><style>
 :root{--bg:#0b0d10;--card:#13171c;--line:#242a32;--fg:#e8eaed;--mut:#8b939e;--red:#ff5d5d;--green:#3ddc97;--amber:#ffbf47}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,Segoe UI,sans-serif}
@@ -19,6 +20,26 @@ button:active{transform:scale(.97)}button.go{width:100%;background:var(--fg);col
 .BLOCKED,.DENIED{color:var(--red)}.APPROVED,.ALLOWED{color:var(--green)}.REVIEW{color:var(--amber)}
 table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:7px 6px;border-top:1px solid var(--line);overflow-wrap:anywhere}
 @media(max-width:800px){.two{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}h1{font-size:32px}}
+
+/* compact: form, button and verdict fit a laptop screen */
+:root{--out:cubic-bezier(.23,1,.32,1);--tone:#3ddc97}
+main{padding:20px 16px}h1{font-size:30px;margin:2px 0}
+.stats{margin:14px 0}.stats .card{display:flex;align-items:baseline;gap:10px;padding:10px 16px}.stats b{font-size:24px;font-variant-numeric:tabular-nums}
+.first .card{animation:rise .3s var(--out) backwards}.first .card:nth-child(2){animation-delay:50ms}.first .card:nth-child(3){animation-delay:.1s}.first .card:nth-child(4){animation-delay:150ms}
+#f{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-content:start;padding:16px}
+#f h2,#f .chips,#f .row,#f .go{grid-column:1/-1}#f h2{margin-bottom:8px}#f input,#f select{padding:7px 10px}
+#out{min-height:0;position:relative;overflow:hidden;transition:border-color .2s ease}
+#out::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,var(--tone),transparent 65%);opacity:0;transition:opacity .25s ease;pointer-events:none}
+#out.lit{border-color:var(--tone)}#out.lit::before{opacity:.14}
+#verdict{position:relative;font-size:64px;letter-spacing:-2px}#why{position:relative;max-width:34ch}
+#out.lit #verdict{animation:stamp .25s var(--out)}
+@keyframes stamp{from{opacity:0;transform:scale(1.12)}}@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+button{transition:transform .12s var(--out),border-color .15s ease}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@media(hover:hover){.chips button:hover{border-color:var(--green)}}
+@media(max-width:800px){#f{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main>
 <div class="mono mut">pkgShield / Oracle PL/SQL package firewall</div>
 <h1>Check a package before it enters your build.</h1>
@@ -42,10 +63,11 @@ const WHY={100:'This version is listed as vulnerable.',60:'The name looks like a
 function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
 function table(id,list,keys){$(id).replaceChildren(...list.map(r=>{const tr=el('tr','');keys.forEach(k=>tr.append(el('td',r[k],k==='verdict'||k==='result'?r[k]:'')));return tr}))}
 function chip(label,eco,name,version){const b=el('button',label);b.type='button';b.onclick=()=>{$('ecosystem').value=eco;$('name').value=name;$('version').value=version};$('chips').append(b)}
-function show(v,why){$('verdict').textContent=v;$('verdict').className=v;$('why').textContent=why}
+function show(v,why){const o=$('out');o.classList.remove('lit');void o.offsetWidth;o.style.setProperty('--tone',`var(--${{APPROVED:'green',REVIEW:'amber'}[v]||'red'})`);o.classList.add('lit');$('verdict').textContent=v;$('verdict').className=v;$('why').textContent=why}
 async function load(){
  const d=await(await fetch('/api/state')).json();
  if(d.error)return show('REVIEW',d.error);
+ $('stats').classList.toggle('first',!$('project').options.length);
  $('stats').replaceChildren(...[['advisories','Advisories'],['packages','Packages'],['blocked','Blocked requests'],['alerts','Alerts']].map(([k,l])=>{const c=el('div','','card');c.append(el('b',d.counts[k]),el('span',l,'mut'));return c}));
  if(!$('project').options.length){
   d.projects.forEach(p=>$('project').add(new Option(p.project_code,p.project_id)));
@@ -58,7 +80,9 @@ async function load(){
 }
 $('f').onsubmit=async e=>{e.preventDefault();
  const body={monday:$('monday').checked};['project','ecosystem','name','version'].forEach(k=>body[k]=$(k).value);
+ const go=document.querySelector('.go');go.disabled=true;go.textContent='Checking…';
  const r=await(await fetch('/api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
+ go.disabled=false;go.textContent='Check package';
  r.error?show('DENIED',r.error):show(r.verdict,'Risk score '+r.score+'. '+(WHY[r.score]||''));load()};
 load();setInterval(load,15000);
 </script></body></html>
